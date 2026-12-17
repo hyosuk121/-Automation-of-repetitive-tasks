@@ -47,6 +47,8 @@ const context=await browser.newContext({viewport:{width:1440,height:1050},accept
 await context.route('https://icons.example.test/**',route=>route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=','base64')}));
 const page=await context.newPage();
 const errors=[];
+const personalRequests=[];
+page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/aviation/personal'))personalRequests.push(request.url());});
 page.on('pageerror',e=>errors.push(e.message));
 try{
   await page.goto(base);await page.getByRole('heading',{name:'경쟁사 앱 업데이트 조사 자동화'}).waitFor();
@@ -114,10 +116,22 @@ try{
   await page.locator('#aviation-country').selectOption('__missing__');
   await page.getByText('이 조건에 집계 가능한 행이 없습니다.').waitFor();
   await page.locator('#aviation-country').selectOption('all');
+  assert.equal(await page.locator('#aviation-personal').count(),0);
+  assert.equal(await page.getByText('나의 관찰 기록',{exact:true}).count(),0);
+  await page.locator('#portal-country').selectOption('JP');
+  await page.locator('#portal-span').selectOption('24');
+  assert.equal(await page.locator('.portal-bar').count(),24);
   await page.getByText('100명',{exact:true}).waitFor();
   await page.getByRole('button',{name:'최근 변화',exact:true}).click();
   await page.getByRole('heading',{name:'인천공항 국제선 출발 · 일별 여객'}).waitFor();
   await page.locator('.aviation-kpis span').getByText('최근 7일',{exact:true}).waitFor();
+  assert.equal(await page.locator('#aviation-personal').count(),0);
+  assert.equal(await page.getByText('나의 관찰 기록',{exact:true}).count(),0);
+  await page.locator('#portal-country').selectOption('JP');
+  await page.locator('#portal-span').selectOption('7');
+  assert.equal(await page.locator('.portal-bar').count(),7);
+  assert.deepEqual(personalRequests,[]);
+  console.log('PASS: authenticated aviation tabs retain chart filters and send no personal-record requests');
   await page.locator('.aviation-legacy > summary').first().click();
   await page.getByRole('heading',{name:'최근 두 실적월 · 주요 국가 관측값'}).waitFor();
   await page.locator('#aviation-comparison').getByText('90',{exact:true}).waitFor();
