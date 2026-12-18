@@ -117,7 +117,7 @@ try{
     portalReads++;
     if(holdPortal)await new Promise(resolve=>{releasePortal=resolve;});
     const daily=Array.from({length:14},(_,i)=>{const date=new Date('2026-11-01T00:00:00Z');date.setUTCDate(date.getUTCDate()+i);return {period:date.toISOString().slice(0,10).replaceAll('-',''),kind:'daily',status:'observed',countries:[{code:'JP',value:i+1},{code:'VN',value:2*i+5},{code:'CN',value:3*i+2}]};});
-    return route.fulfill({contentType:'application/json',body:JSON.stringify({monthly:[{period:'202101',kind:'monthly',status:'observed',countries:[{code:'JP',value:fixtureValue},{code:'VN',value:30}]}],daily,checks:[],nightly:{started_at:'2026-11-23T15:00:00Z',status:'succeeded',summary:{monthly:1,daily:1}}})});
+    return route.fulfill({contentType:'application/json',body:JSON.stringify({monthly:[{period:'202101',kind:'monthly',status:'observed',countries:[{code:'JP',value:fixtureValue},{code:'VN',value:30}]}],daily,checks:[],coverage:{daily:{from:'20210101',to:'20261114',expected:2144,stored:14,missing:2130,review:0,gaps:[{from:'20210101',to:'20261031',count:2130,status:'pending'}]}},nightly:{started_at:'2026-11-23T15:00:00Z',status:'succeeded',summary:{monthly:1,daily:1}}})});
   });
   await page.route('**/api/aviation/archives**',route=>{
     archiveReads++;
@@ -157,6 +157,9 @@ try{
   assert.equal(portalReads,1);
   assert.equal(await page.locator('#aviation-personal').count(),0);
   assert.equal(await page.getByText('나의 관찰 기록',{exact:true}).count(),0);
+  await page.locator('.portal-gap-details > summary').click();
+  await page.locator('.portal-gap-details').getByText('아직 미수집',{exact:true}).waitFor();
+  assert.equal(await page.locator('.portal-gap-details tbody tr').count(),1);
   await page.locator('#portal-span').fill('7');
   await page.getByRole('button',{name:'기간 적용',exact:true}).click();
   assert.equal(await page.locator('[data-country-series=JP] circle').count(),7);
@@ -176,7 +179,15 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.screenshot({path:'test-results/aviation-lines-mobile.png',fullPage:true,animations:'disabled'});
   await page.setViewportSize({width:1440,height:1050});
+  await page.locator('[data-country-series=VN] circle').first().hover();
+  await page.locator('.aviation-chart-tooltip:not([hidden])').waitFor();
+  assert.match(await page.locator('.aviation-chart-tooltip').textContent(),/베트남/);
+  assert.match(await page.locator('.aviation-chart-tooltip').textContent(),/2026-11-02/);
+  assert.match(await page.locator('.aviation-chart-tooltip').textContent(),/7명/);
+  assert.equal(await page.locator('[data-country-series=JP]').getAttribute('fill'),'#0088FF');
+  assert.equal(await page.locator('[data-country-series=VN]').getAttribute('fill'),'#00FFFF');
   await page.screenshot({path:'test-results/aviation-lines-desktop.png',fullPage:true,animations:'disabled'});
+  await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'시장·계절 패턴',exact:true}).click();
   await page.locator('[data-country-series=JP]').waitFor();
   assert.equal(await page.locator('[data-portal-country=VN]').isChecked(),false);
@@ -184,7 +195,7 @@ try{
   await page.getByRole('button',{name:'자료 수집 실행',exact:true}).click();
   await page.getByText(/수집 후 최신 자료 반영/).waitFor();
   assert.equal(portalReads,2);
-  assert.match(await page.locator('[data-country-series=JP] circle title').textContent(),/75명/);
+  assert.match(await page.locator('[data-country-series=JP] circle').getAttribute('aria-label'),/75명/);
   await page.getByRole('button',{name:'최근 변화',exact:true}).click();
   await page.locator('[data-country-series=JP]').waitFor();
   assert.equal(portalReads,2);
@@ -199,10 +210,10 @@ try{
   holdPortal=true;fixtureValue=100;const beforeReloadArchives=archiveReads;
   await page.reload();
   await page.locator('[data-country-series=JP] circle').waitFor();
-  assert.match(await page.locator('[data-country-series=JP] circle title').textContent(),/75명/);
+  assert.match(await page.locator('[data-country-series=JP] circle').getAttribute('aria-label'),/75명/);
   assert.equal(archiveReads,beforeReloadArchives);
   assert.equal(typeof releasePortal,'function');holdPortal=false;releasePortal();
-  await page.waitForFunction(()=>document.querySelector('[data-country-series=JP] circle title')?.textContent.includes('100명'));
+  await page.waitForFunction(()=>document.querySelector('[data-country-series=JP] circle')?.getAttribute('aria-label').includes('100명'));
   assert.equal(portalReads,3);
   await page.screenshot({path:'test-results/aviation-monthly-lines.png',fullPage:true});
   console.log('PASS: shared cache, deferred legacy requests, manual invalidation and stale-first reload/background refresh');

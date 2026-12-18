@@ -81,3 +81,15 @@ dialog{border:1px solid #e7ebf3;border-radius:18px;box-shadow:0 25px 100px #1a25
 .portal-seasonality-country h3{font-size:14px;margin:18px 0 6px}
 #portal-period-error{width:100%;color:#b91c1c}
 @media(max-width:600px){.aviation-portal-controls{display:flex;gap:12px}.aviation-portal-controls label{max-width:100%}.aviation-line-wrap{margin-top:12px}.portal-country-legend{gap:12px}}
+/* Compact aviation charts, matching the reference's readable axes and low profile. */
+.aviation-line-wrap{position:relative;overflow:visible;padding:0;border:0;border-radius:0;margin:20px 0 8px}
+.aviation-line-chart{min-width:0;width:100%;height:auto;max-height:none;overflow:visible}
+.aviation-line-chart text{font-size:12px;fill:#405675}
+.aviation-line-chart [data-chart-point]{cursor:crosshair;paint-order:stroke fill}
+.aviation-chart-tooltip{position:absolute;z-index:5;pointer-events:none;background:rgba(18,20,23,.88);color:#fff;border-radius:9px;padding:12px 16px;min-width:145px;box-shadow:0 4px 16px #0002;font-size:14px;line-height:1.65}
+.aviation-chart-tooltip[hidden]{display:none}
+.aviation-chart-tooltip strong{display:block;font-size:18px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:5px}
+.aviation-chart-tooltip span{display:block}
+.portal-gap-details{margin:16px 0;font-size:13px;line-height:1.8}
+.portal-gap-details summary{cursor:pointer;font-weight:600}
+.portal-gap-table{max-height:320px;overflow:auto}
