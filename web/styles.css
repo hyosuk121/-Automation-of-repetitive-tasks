@@ -64,3 +64,20 @@ dialog{border:1px solid #e7ebf3;border-radius:18px;box-shadow:0 25px 100px #1a25
 .notes-toggle{padding:8px 10px;border:1px solid #dce4f3;border-radius:7px;background:#f8faff;color:#4662e1;font:inherit;white-space:nowrap}
 .expanded-notes[hidden]{display:none}.expanded-notes>td{padding:20px 24px!important;background:#fbfcff}.expanded-notes-heading{display:flex;justify-content:space-between;gap:16px}.expanded-notes .release-notes{max-width:none;white-space:pre-wrap;margin-bottom:0}
 @media(max-width:580px){.release-card{padding:16px}.release-card .release-top{flex-direction:column}.release-card .release-top .badge{max-width:100%;align-self:flex-end}.release-card .release-published strong{font-size:17px}.brand>span{font-size:14px}.multi-filter{width:100%}.rank-custom-period label{min-width:120px}.release-description .release-notes{padding:16px}}
+
+/* Aviation comparison charts */
+.aviation-line-wrap{width:100%;overflow-x:auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 0;margin:20px 0 12px}
+.aviation-line-chart{display:block;width:100%;min-width:620px;height:auto;max-height:440px}
+.aviation-line-chart text{font-size:12px;fill:#64748b;font-family:inherit}
+.aviation-line-chart circle:focus{outline:none;stroke:#0f172a;stroke-width:3}
+.portal-country-legend{display:flex;flex-wrap:wrap;gap:12px 20px;border:0;padding:12px 0;margin:0}
+.portal-country-legend legend{font-weight:600;margin-bottom:8px}
+.portal-country-legend label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:14px}
+.portal-country-legend label span{width:18px;height:3px;background:var(--series-color)}
+.portal-country-legend input{accent-color:var(--series-color)}
+.aviation-portal-controls{flex-wrap:wrap;align-items:end}
+.aviation-portal-controls input{max-width:180px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;min-width:0}
+.aviation-portal-controls [hidden]{display:none!important}
+.portal-seasonality-country h3{font-size:14px;margin:18px 0 6px}
+#portal-period-error{width:100%;color:#b91c1c}
+@media(max-width:600px){.aviation-portal-controls{display:flex;gap:12px}.aviation-portal-controls label{max-width:100%}.aviation-line-wrap{margin-top:12px}.portal-country-legend{gap:12px}}

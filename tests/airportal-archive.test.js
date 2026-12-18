@@ -19,6 +19,12 @@ test('portal observations preserve separate sources, idempotent checks and owner
   const mine=await listPortalSnapshots(db,owner),theirs=await listPortalSnapshots(db,other);
   assert.equal(Number(mine.monthly[0].total),2725422);assert.equal(mine.daily[0].metric,'daily_departures');
   assert.deepEqual(theirs.monthly,[]);assert.deepEqual(theirs.daily,[]);
+  await db.query(`INSERT INTO aviation_portal_snapshots(owner_id,kind,period,metric,source_hash,status,total,source_rows,countries)
+   SELECT $1,'daily',to_char(day,'YYYYMMDD'),'daily_departures','fixture','observed',1,'[]'::jsonb,'[]'::jsonb
+   FROM generate_series('2025-01-01'::date,'2025-03-12'::date,interval '1 day') day`,[owner]);
+  const history=await listPortalSnapshots(db,owner);
+  assert.equal(history.daily.length,72);assert.ok(history.daily.some(row=>row.period==='20250101'));
+
  }finally{await db.close();}
 });
 test('portal scheduler claims one missing day and month per tick after 09 KST',async()=>{

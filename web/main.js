@@ -1,5 +1,5 @@
 import {monitorView,bindMonitor} from './content-monitor.js';
-import {aviationView,bindAviation} from './aviation.js';
+import {aviationView,bindAviation,resetAviation} from './aviation.js';
 import {ratingLabel,bindChartTooltip} from './chart-utils.js';
 import {ratingChart} from './rating-chart.js';
 import { createIcons, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, LayoutGrid, ChartNoAxesCombined, Plane, Clock3, Settings2, Search, Plus, RefreshCw, Download, X, LogOut, ShieldCheck, CircleHelp, ExternalLink, Pencil, Archive, Check, AlertCircle, Database, Menu, GripVertical, Layers, Zap, CalendarDays } from 'lucide';
@@ -37,13 +37,13 @@ async function api(path,options={},retry=true){
   if(response.status===401 && retry && !path.startsWith('/auth/')){
     const refresh=await fetch('/api/auth/refresh',{method:'POST'});
     if(refresh.ok)return api(path,options,false);
-    state.user=null;state.competitors=[];state.rankings=null;state.runs=[];state.automation=null;state.page='dashboard';state.archived=false;$('#modal').close();render();void loadData();throw new Error('로그인이 필요합니다.');
+    resetAviation();state.user=null;state.competitors=[];state.rankings=null;state.runs=[];state.automation=null;state.page='dashboard';state.archived=false;$('#modal').close();render();void loadData();throw new Error('로그인이 필요합니다.');
   }
   return readApiResponse(response);
 }
 const post=(path,data={},method='POST')=>api(path,{method,body:JSON.stringify(data)});
-function navigate(path){history.pushState({},'',path);state.page='dashboard';render();if(path!=='/')loadData();}
-window.addEventListener('popstate',()=>{state.page='dashboard';render();loadData();});
+function navigate(path){history.pushState({},'',path);state.page='dashboard';render();if(path!=='/'&&!['/aviation','/content-monitor'].includes(location.pathname))loadData();}
+window.addEventListener('popstate',()=>{state.page='dashboard';render();if(!['/aviation','/content-monitor'].includes(location.pathname))loadData();});
 
 function home(){
   const last=state.competitors.flatMap(c=>c.apps).map(a=>a.last_success_at).filter(Boolean).sort().at(-1);
@@ -283,7 +283,7 @@ function setupHelp(){
 }
 function help(){modal('기록을 모으는 가장 간단한 방법',`<div class="help-content"><ol><li><strong>경쟁사 등록</strong><p>경쟁사명과 공식 스토어 링크를 입력합니다.</p></li><li><strong>수집과 비교</strong><p>수동 수집 또는 하루 한 번 자동 수집으로 변화를 확인합니다.</p></li><li><strong>이력 확인</strong><p>앱 이름을 선택하면 릴리즈, 설명 개정본과 시점별 수치를 조회할 수 있습니다.</p></li></ol><p>‘부분 성공’은 일부 필드나 버전 기록을 확인하지 못한 상태입니다. 이전 정상 기록은 계속 보존됩니다.</p><p>‘스토어 응답에서 미확인’은 실제 삭제일이 아니라 수집 시점의 관측 결과입니다.</p></div>`);}
 async function account(){
-  if(state.user){await post('/auth/logout');state.user=null;state.competitors=[];state.runs=[];state.rankings=null;state.automation=null;state.page='dashboard';state.archived=false;render();await loadData();toast('로그아웃했습니다.');return;}
+  if(state.user){await post('/auth/logout');resetAviation();state.user=null;state.competitors=[];state.runs=[];state.rankings=null;state.automation=null;state.page='dashboard';state.archived=false;render();await loadData();toast('로그아웃했습니다.');return;}
   if(!state.config?.authentication || !state.config?.database || !state.config?.origin)return setupHelp();
   modal('관리자 로그인',`<form id="login-form" class="form"><p class="muted-text">등록된 관리자 계정으로 로그인해 주세요.</p><label>이메일<input name="email" type="email" required autocomplete="username" placeholder="you@example.com"></label><label>비밀번호<input name="password" type="password" required autocomplete="current-password"></label><p class="form-error" role="alert"></p><button class="button primary full">로그인 ${icon('ArrowRight')}</button></form>`);
   $('#login-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{const result=await post('/auth/login',Object.fromEntries(new FormData(e.target)));state.user=result.user;$('#modal').close();await loadData();toast('로그인했습니다.');}catch(error){e.target.querySelector('.form-error').textContent=error.message;}finally{button.disabled=false;}};
