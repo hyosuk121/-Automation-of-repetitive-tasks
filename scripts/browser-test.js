@@ -87,6 +87,25 @@ try{
   process.env.ADMIN_EMAILS='fixture@example.com';
   await page.setViewportSize({width:1440,height:1050});await page.reload();
   await page.getByRole('button',{name:'로그아웃'}).waitFor();
+  await page.goto(base+'/');
+  assert.equal(await page.locator('.tool-card').count(),3);
+  await page.getByRole('button',{name:'세 번째 카드'}).click();
+  await page.getByRole('button',{name:'콘텐츠 모니터링 보기'}).click();
+  await page.getByRole('heading',{name:'전체 현황',exact:true}).waitFor();
+  await page.getByLabel('제목·제공 텍스트').fill('일본 여행');
+  await page.getByRole('button',{name:'필터 적용',exact:true}).click();
+  await page.getByRole('button',{name:'콘텐츠 탐색',exact:true}).click();
+  await page.getByRole('heading',{name:'아직 수집된 콘텐츠가 없어요'}).waitFor();
+  assert.equal(await page.getByLabel('제목·제공 텍스트').inputValue(),'일본 여행');
+  await page.goBack();
+  await page.getByRole('heading',{name:'전체 현황',exact:true}).waitFor();
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.screenshot({path:'test-results/content-monitor-mobile.png',fullPage:true});
+  await page.setViewportSize({width:1440,height:1050});
+  await page.screenshot({path:'test-results/content-monitor-desktop.png',fullPage:true});
+  console.log('PASS: third tool card, monitoring filters, history and mobile layout');
+
   await page.locator('[data-home]').first().click();
   await page.getByRole('button',{name:'API 연결 확인',exact:true}).click();
   await page.getByRole('button',{name:'조회 및 응답 보관',exact:true}).click();

@@ -1,3 +1,4 @@
+import {monitorView,bindMonitor} from './content-monitor.js';
 import {aviationView,bindAviation} from './aviation.js';
 import {ratingLabel,bindChartTooltip} from './chart-utils.js';
 import {ratingChart} from './rating-chart.js';
@@ -52,24 +53,25 @@ function home(){
     <main class="portal-main"><div class="eyebrow"><span></span> SMALL TOOLS. MORE POSSIBILITIES.</div>
     <h1>반복되는 일은 간편하게,<br><span>당신의 시간은 더 가치 있게.</span></h1>
     <p class="portal-intro">매일의 업무를 가볍게 만드는 도구를 만나보세요.</p>
-    <div class="carousel-heading"><span>나의 자동화 도구 <b>02</b></span><div class="carousel-controls"><button class="icon-button" data-slide="-1" aria-label="이전 도구">${icon('ChevronLeft')}</button><button class="icon-button" data-slide="1" aria-label="다음 도구">${icon('ChevronRight')}</button></div></div>
+    <div class="carousel-heading"><span>나의 자동화 도구 <b>03</b></span><div class="carousel-controls"><button class="icon-button" data-slide="-1" aria-label="이전 도구">${icon('ChevronLeft')}</button><button class="icon-button" data-slide="1" aria-label="다음 도구">${icon('ChevronRight')}</button></div></div>
     <section class="card-track" aria-label="자동화 프로젝트" aria-roledescription="캐러셀" tabindex="0">
-      <article class="tool-card active-card" aria-label="1 / 2 경쟁사 앱 업데이트 조사 자동화">
+      <article class="tool-card active-card" aria-label="1 / 3 경쟁사 앱 업데이트 조사 자동화">
         <div class="card-color"><span class="card-category">MARKET INTELLIGENCE</span><span class="card-number">01</span></div>
         <div class="tool-emblem">${icon('ChartNoAxesCombined')}</div>
         <div class="card-body"><span class="availability"><span></span> 사용 가능</span><h2>경쟁사 앱 업데이트<br>조사 자동화</h2><p>앱의 변화를 놓치지 않도록.<br>업데이트부터 과거 기록까지 한곳에서.</p>
         <div class="last-run">${icon('Clock3')}<span>최근 실행 <b>${last?escape(date(last)):'실행 기록 없음'}</b></span></div>
         <button class="launch-button" data-launch>실행하기 ${icon('ArrowRight')}</button></div>
       </article>
-      <article class="tool-card upcoming-card" aria-label="2 / 2 항공 데이터 자동화">
+      <article class="tool-card upcoming-card" aria-label="2 / 3 항공 데이터 자동화">
         <div class="card-color muted"><span class="card-category">TRAVEL INSIGHTS</span><span class="card-number">02</span></div>
         <div class="tool-emblem muted">${icon('Plane')}</div>
         <div class="card-body"><span class="availability">월간 응답 보관</span><h2>항공 데이터<br>자동화</h2><p>인천공항 실적으로 살펴보는 여행 시장.<br>국가별 변화와 계절 패턴을 한곳에서.</p>
         <div class="last-run">${icon('Clock3')}<span>공식 데이터 연동 확인 중</span></div>
         <button class="launch-button" data-aviation-launch>항공 데이터 보기 ${icon('ArrowRight')}</button>${state.user?'<button class="text-button" data-aviation-check>API 연결 확인</button>':''}</div>
       </article>
+      <article class="tool-card active-card" aria-label="3 / 3 경쟁사 콘텐츠 모니터링"><div class="card-color" style="background:linear-gradient(135deg,#087f8c,#36b8a5)"><span class="card-category">CONTENT INTELLIGENCE</span><span class="card-number">03</span></div><div class="tool-emblem">${icon('Search')}</div><div class="card-body"><span class="availability">초기 개발 · 연결 대기</span><h2>경쟁사 콘텐츠<br>모니터링</h2><p>블로그·뉴스·영상 속 경쟁사의 이야기.<br>최근 동향과 기획의 단서를 한곳에서.</p><div class="last-run">${icon('Clock3')}<span>공식 API 연결 준비 중</span></div><button class="launch-button" data-monitor-launch>콘텐츠 모니터링 보기 ${icon('ArrowRight')}</button></div></article>
     </section>
-    <div class="carousel-bottom"><div class="dots"><button class="${state.selectedCard===0?'selected':''}" data-select-card="0" aria-label="첫 번째 카드" aria-pressed="${state.selectedCard===0}"></button><button class="${state.selectedCard===1?'selected':''}" data-select-card="1" aria-label="두 번째 카드" aria-pressed="${state.selectedCard===1}"></button></div><span>필요한 도구는 계속 더해집니다.</span></div>
+    <div class="carousel-bottom"><div class="dots"><button class="${state.selectedCard===0?'selected':''}" data-select-card="0" aria-label="첫 번째 카드" aria-pressed="${state.selectedCard===0}"></button><button class="${state.selectedCard===1?'selected':''}" data-select-card="1" aria-label="두 번째 카드" aria-pressed="${state.selectedCard===1}"></button><button class="${state.selectedCard===2?'selected':''}" data-select-card="2" aria-label="세 번째 카드" aria-pressed="${state.selectedCard===2}"></button></div><span>필요한 도구는 계속 더해집니다.</span></div>
     </main><footer class="portal-footer"><span>LESS REPETITION, MORE FOCUS.</span><span>Hyoseok's Automation · 나만의 업무 공간</span></footer></div>`;
 }
 function shell(){
@@ -157,12 +159,14 @@ function runsView(){
   return `<section class="data-panel"><div class="panel-heading"><h2>수집 실행 기록</h2><button class="button secondary small" data-reload>${icon('RefreshCw')} 새로고침</button></div>${state.runs.length?`<div class="run-list">${state.runs.map(r=>`<details class="run-row"><summary><span class="run-icon">${icon('RefreshCw')}</span><div><strong>${label[r.trigger_type]} 수집</strong><small>${date(r.created_at)}</small></div>${badge(r.status)}<span class="run-count">성공 ${r.success_count} / 실패 ${r.failure_count} / 전체 ${r.total_count}</span>${icon('ChevronDown')}</summary><div class="run-details">${r.items.length?r.items.map(i=>`<div><strong>${escape(i.name)} · ${i.platform==='app_store'?'App Store':'Play Store'}</strong>${badge(i.status)}<p>${escape(i.error || '오류 없음')}</p></div>`).join(''):'JSON 데이터 이전 작업입니다.'}</div></details>`).join('')}</div>`:`<div class="empty-state"><div class="empty-icon">${icon('Clock3')}</div><h2>아직 수집 기록이 없어요</h2><p>경쟁사를 등록하고 수집하면 실행 상태와 결과가 여기에 표시됩니다.</p></div>`}<div class="table-footer"><button class="text-button" data-runs-prev ${state.runOffset===0?'disabled':''}>이전 50건</button><span>${state.runOffset+1}부터 최대 50건</span><button class="text-button" data-runs-next ${state.runs.length<50?'disabled':''}>다음 50건</button></div></section>`;
 }
 function render(){
+  if(location.pathname==='/content-monitor'){ $('#app').innerHTML=monitorView(state.user);initIcons();bind();bindMonitor(navigate);document.title="콘텐츠 모니터링 · Hyoseok's Automation";return;}
   if(location.pathname==='/aviation'){ $('#app').innerHTML=aviationView(state.user);initIcons();bind();bindAviation({user:state.user,api,render});document.title="항공 데이터 자동화 · Hyoseok's Automation";return;}
   $('#app').innerHTML=location.pathname==='/'?home():shell();initIcons();bind();
   document.title=location.pathname==='/'?"Hyoseok's Automation · 업무 자동화":"경쟁사 앱 업데이트 · Hyoseok's Automation";
 }
 function bind(){
   bindRankTooltips();
+  $('[data-monitor-launch]')?.addEventListener('click',()=>navigate('/content-monitor'));
   $('[data-aviation-launch]')?.addEventListener('click',()=>navigate('/aviation'));
   $('[data-aviation-check]')?.addEventListener('click',aviationCheck);
   document.querySelectorAll('[data-home]').forEach(e=>e.onclick=event=>{event.preventDefault();navigate('/');});
@@ -230,7 +234,7 @@ function bindTable(){
   });
 }
 function slide(delta){
-  state.selectedCard=(state.selectedCard+delta+2)%2;
+  state.selectedCard=(state.selectedCard+delta+3)%3;
   const track=$('.card-track'),card=track.children[state.selectedCard];
   track.scrollTo({left:card.offsetLeft-track.children[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   document.querySelectorAll('[data-select-card]').forEach((e,i)=>{e.classList.toggle('selected',i===state.selectedCard);e.setAttribute('aria-pressed',String(i===state.selectedCard));});
@@ -238,7 +242,7 @@ function slide(delta){
 let loadGeneration=0;
 const readApi=path=>api((state.user?'':'/public')+path);
 async function loadData(show=false){
-  if(location.pathname==='/aviation'){render();return;}
+  if(['/aviation','/content-monitor'].includes(location.pathname)){render();return;}
   if(!state.config?.database)return;
   const generation=++loadGeneration,page=state.page;
   const update=fn=>data=>{if(generation===loadGeneration){fn(data);render();}};
